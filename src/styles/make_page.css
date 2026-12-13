@@ -110,3 +110,16 @@ form button:disabled:hover{
     color: var(--text);
     font-weight: bold;
 }
+
+.make-pending{
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.make-pending progress{
+    width: 100%;
+    height: 10px;
+    accent-color: var(--accent);
+}

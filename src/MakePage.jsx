@@ -147,9 +147,10 @@ function MakePage() {
                     ))}
                 </ol>
 
+                {/* Status bar for quiz upload */}
                 {pending && (
                     <div className="make-pending" role="status">
-                        <label htmlFor="quiz-upload-bar">Uploading your quiz to the server...</label>
+                        <label htmlFor="quiz-upload-bar">Uploading your quiz...</label>
                         <progress id="quiz-upload-bar"></progress>
                     </div>
                 )}
