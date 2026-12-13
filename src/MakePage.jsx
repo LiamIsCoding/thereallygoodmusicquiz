@@ -1,12 +1,12 @@
 import { useState, useTransition } from "react";
+import { useNavigate } from "react-router-dom";
 import './styles/make_page.css'
 
 function MakePage() {
+    const navigate = useNavigate();
+
     // Default new question constructor
     const newQuestion = () => ({options: ["", "", "", ""], correct: 0});
-    
-    // All quizzes for writing
-    const [quizzes, setQuizzes] = useState({});
 
     // State for submission bar
     const [pending, startTransition] = useTransition();
@@ -72,16 +72,15 @@ function MakePage() {
 
                 // Reset page if successfully saved
                 if(response.ok){
-                    // Update quiz information
-                    setQuizzes(await response.json());
-                    
-                    // Reset form
-                    setName("");
-                    setGenre("");
-                    setTimer(5);
-                    setQuestions([newQuestion()]);
+                    // Get new quiz information to redirect
+                    const updatedQuizzes = await response.json();
 
-                    setMessage({ type: "success", text: `Quiz "${name}" saved! You can find it on Browse Quizzes.` });
+                    // Get the new quiz's id
+                    const ids = Object.keys(updatedQuizzes);
+                    const id = ids[ids.length - 1];
+
+                    // Redirect to detail page
+                    navigate(`/quiz/${id}/details`);
                 }
                 else {
                     setMessage({ type: "error", text: "Couldn't save the quiz. Please try again." });
@@ -151,6 +150,13 @@ function MakePage() {
                 <button type="button" onClick={addQuestion}>Add Question</button>
                 
                 <button type="submit" disabled={pending}>{pending ? "Saving..." : "Submit Quiz"}</button>
+
+                {pending && (
+                    <div className="make-pending" role="status">
+                        <label htmlFor="quiz-upload-bar">Uploading your quiz to the server...</label>
+                        <progress id="quiz-upload-bar"></progress>
+                    </div>
+                )}
 
                 {/* Result of submitting: role="status" / role="alert" makes screen readers read it out */}
                 {message && (
