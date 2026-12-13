@@ -147,16 +147,16 @@ function MakePage() {
                     ))}
                 </ol>
 
-                <button type="button" onClick={addQuestion}>Add Question</button>
-                
-                <button type="submit" disabled={pending}>{pending ? "Saving..." : "Submit Quiz"}</button>
-
                 {pending && (
                     <div className="make-pending" role="status">
                         <label htmlFor="quiz-upload-bar">Uploading your quiz to the server...</label>
                         <progress id="quiz-upload-bar"></progress>
                     </div>
                 )}
+
+                <button type="button" onClick={addQuestion}>Add Question</button>
+                
+                <button type="submit" disabled={pending}>{pending ? "Saving..." : "Submit Quiz"}</button>
 
                 {/* Result of submitting: role="status" / role="alert" makes screen readers read it out */}
                 {message && (
