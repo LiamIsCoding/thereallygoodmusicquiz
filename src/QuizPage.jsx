@@ -87,7 +87,7 @@ function QuizPage() {
     return data.previewUrl
   }
 
-  //todo: Start this animation from answer selection, update displayedScore and bonusRemaining together, and signal when it finishes without advancing the question.
+
   function animateScore(startScore, points) {
     const holdDuration = 1000
     const duration = 1600
@@ -211,7 +211,6 @@ function QuizPage() {
               setStart(true)
               setQuestionIndex(0)
               setScore(0)
-              //todo: Reset displayedScore, bonusRemaining, and animation status when starting a new quiz.
               setDisplayedScore(0)
               setAnswers([])
               setQPoints([])
@@ -318,7 +317,6 @@ function QuizPage() {
                 onClick={() => {
                   if (selectedOption !== null) return // Ignore clicks if an option has already been selected
                   setSelectedOption(i)
-                  //todo: Start the score animation here with questionPoints when correct (0 when wrong), alongside the answer feedback animation.
                   if (i === question.correct) {
                     setScore(
                       currentScore =>

@@ -51,7 +51,7 @@
   border-color: var(--accent-strong);
 }
 
-/* //todo: Match .next-btn to #playSongBtn and fade it in when it appears after an answer. */
+
 .next-btn {
   padding: 12px 40px;
   background-color: var(--accent-strong);
@@ -99,9 +99,7 @@
   height: 60px;
 }
 
-/* //todo: Add a fade/slide entrance for the next question; first add a keyed .question-content wrapper in QuizPage.jsx. */
 
-/* //todo: Style .option-btn.is-correct green with a wiggle, and .option-btn.is-incorrect red; honor prefers-reduced-motion. */
 .option-btn.is-correct {
   background-color: #4caf50;
   color: white;
