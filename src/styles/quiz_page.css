@@ -34,6 +34,7 @@
   border-radius: 20px;
 }
 
+
 #points {
   color: #5eead4;
 }
@@ -50,6 +51,40 @@
   border-color: var(--accent-strong);
 }
 
+
+.next-btn {
+  padding: 12px 40px;
+  background-color: var(--accent-strong);
+  border-color: var(--accent-strong);
+  animation: next-fade-in 250ms ease-out both;
+}
+
+@keyframes next-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.question-content {
+  animation: question-fade-in 250ms ease-out both;
+}
+
+@keyframes question-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* the 4 answer buttons, two per row */
 .options-grid {
   display: flex;
@@ -62,6 +97,36 @@
 .option-btn {
   width: 45%;
   height: 60px;
+}
+
+
+.option-btn.is-correct {
+  background-color: #15803d;
+  border-color: #4ade80;
+  color: white;
+  animation: correct-wiggle 450ms ease-in-out;
+}
+
+@keyframes correct-wiggle {
+  0%, 100% { transform: rotate(0) scale(1); }
+  25% { transform: rotate(-3deg) scale(1.07); }
+  50% { transform: rotate(0) scale(1.14); }
+  75% { transform: rotate(3deg) scale(1.07); }
+}
+
+.option-btn.is-incorrect {
+  background-color: #b91c1c;
+  border-color: #f87171;
+  color: white;
+  animation: incorrect-shake 400ms ease-in-out;
+}
+
+@keyframes incorrect-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
 }
 
 #hint {
@@ -77,6 +142,22 @@
   margin-top: 10px;
 }
 
+.score-pop {
+  animation: score-pop 1600ms ease-in-out 1000ms both;
+}
+
+@keyframes score-pop {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  40% {
+    transform: scale(var(--score-pop-scale));
+  }
+}
+
 .final-score {
   display: block;
   font-size: 50px;
@@ -84,9 +165,81 @@
   color: var(--accent);
 }
 
+@media (prefers-reduced-motion: reduce) {
+
+  .score-pop,
+  .option-btn.is-correct,
+  .option-btn.is-incorrect,
+  .next-btn {
+    animation: none;
+  }
+}
+
 /* phones: stack the answers in one column */
 @media (max-width: 480px) {
   .option-btn {
     width: 100%;
+  }
+}
+
+/* start and end: fade and grow in */
+#startQuizBtn,
+.quiz-results {
+  animation: pop-in 0.4s ease-out;
+}
+
+/* read by screen readers only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti span {
+  position: absolute;
+  top: -20px;
+  width: 10px;
+  height: 16px;
+  background: var(--accent);
+  opacity: 0;
+  animation: fall 2.2s ease-in forwards;
+}
+
+.confetti span:nth-child(3n) {
+  background: var(--focus);
+}
+
+.confetti span:nth-child(3n + 1) {
+  background: #5eead4;
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.9); }
+}
+
+@keyframes fall {
+  0% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(100vh) rotate(540deg); }
+}
+
+/* AI-assisted - see AI-USAGE.md #11 */
+/* players who turned motion off get no movement */
+@media (prefers-reduced-motion: reduce) {
+  #startQuizBtn,
+  .quiz-results {
+    animation: none;
+  }
+
+  .confetti {
+    display: none;
   }
 }

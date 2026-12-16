@@ -1,15 +1,15 @@
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { useNavigate } from "react-router-dom";
 import './styles/make_page.css'
 
 function MakePage() {
+    const navigate = useNavigate();
+
     // Default new question constructor
     const newQuestion = () => ({options: ["", "", "", ""], correct: 0});
-    
-    // All quizzes for writing
-    const [quizzes, setQuizzes] = useState({});
 
-    // Submitting state, to prevent double clicks from saving multiple times
-    const [submitting, setSubmitting] = useState(false);
+    // State for submission bar
+    const [pending, startTransition] = useTransition();
 
     // Message shown after submitting, e.g. { type: "success", text: "Quiz saved!" }
     // (so people, including screen reader users, know whether it worked)
@@ -55,45 +55,42 @@ function MakePage() {
     async function handleSubmit(event) {
         event.preventDefault();
 
-        // Check whether currently submitting
-        if(submitting){
+        // Check whether currently saving
+        if(pending){
             return;
         }
-        setSubmitting(true);
         setMessage(null);
 
-        try {
-            // Attempt to save new quiz to cloud
-            const response = await fetch("/.netlify/functions/quizzes", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name, genre, timer, questions }),
-            })
+        startTransition(async () => {
+            try {
+                // Attempt to save new quiz to cloud
+                const response = await fetch("/.netlify/functions/quizzes", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, genre, timer, questions }),
+                })
 
-            // Reset page if successfully saved
-            if(response.ok){
-                // Update quiz information
-                setQuizzes(await response.json());
-                
-                // Reset form
-                setName("");
-                setGenre("");
-                setTimer(5);
-                setQuestions([newQuestion()]);
+                // Reset page if successfully saved
+                if(response.ok){
+                    // Get new quiz information to redirect
+                    const updatedQuizzes = await response.json();
 
-                setMessage({ type: "success", text: `Quiz "${name}" saved! You can find it on Browse Quizzes.` });
+                    // Get the new quiz's id
+                    const ids = Object.keys(updatedQuizzes);
+                    const id = ids[ids.length - 1];
+
+                    // Redirect to detail page
+                    navigate(`/quiz/${id}/details`);
+                }
+                else {
+                    setMessage({ type: "error", text: "Couldn't save the quiz. Please try again." });
+                }
             }
-            else {
-                setMessage({ type: "error", text: "Couldn't save the quiz. Please try again." });
+            catch {
+                // e.g. no internet connection
+                setMessage({ type: "error", text: "Couldn't save the quiz. Check your connection and try again." });
             }
-        }
-        catch {
-            // e.g. no internet connection
-            setMessage({ type: "error", text: "Couldn't save the quiz. Check your connection and try again." });
-        }
-        finally{
-            setSubmitting(false);
-        }
+        })
     }
     
     return (
@@ -150,9 +147,17 @@ function MakePage() {
                     ))}
                 </ol>
 
+                {/* Status bar for quiz upload */}
+                {pending && (
+                    <div className="make-pending" role="status">
+                        <label htmlFor="quiz-upload-bar">Uploading your quiz...</label>
+                        <progress id="quiz-upload-bar"></progress>
+                    </div>
+                )}
+
                 <button type="button" onClick={addQuestion}>Add Question</button>
                 
-                <button type="submit" disabled={submitting}>{submitting ? "Saving..." : "Submit Quiz"}</button>
+                <button type="submit" disabled={pending}>{pending ? "Saving..." : "Submit Quiz"}</button>
 
                 {/* Result of submitting: role="status" / role="alert" makes screen readers read it out */}
                 {message && (
