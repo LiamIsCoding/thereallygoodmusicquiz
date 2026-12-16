@@ -101,7 +101,8 @@
 
 
 .option-btn.is-correct {
-  background-color: #4caf50;
+  background-color: #15803d;
+  border-color: #4ade80;
   color: white;
   animation: correct-wiggle 450ms ease-in-out;
 }
@@ -114,7 +115,8 @@
 }
 
 .option-btn.is-incorrect {
-  background-color: #f44336;
+  background-color: #b91c1c;
+  border-color: #f87171;
   color: white;
   animation: incorrect-shake 400ms ease-in-out;
 }
@@ -229,6 +231,7 @@
   100% { opacity: 0; transform: translateY(100vh) rotate(540deg); }
 }
 
+/* AI-assisted - see AI-USAGE.md #11 */
 /* players who turned motion off get no movement */
 @media (prefers-reduced-motion: reduce) {
   #startQuizBtn,

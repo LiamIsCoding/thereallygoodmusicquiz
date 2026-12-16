@@ -4,6 +4,7 @@ import { useParams, Navigate, Link } from 'react-router-dom'
 import './styles/quiz_page.css'
 import { useQuizzes } from './hooks/useQuizzes.js'
 import NotFound from './NotFound'
+// AI-assisted - see AI-USAGE.md #10
 import FinalScore from './FinalScore.jsx'
 
 

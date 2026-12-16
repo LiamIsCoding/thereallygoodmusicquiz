@@ -1,3 +1,4 @@
+// AI-assisted - see AI-USAGE.md #9
 import { useState, useEffect } from 'react'
 
 const COUNT_MS = 1200
