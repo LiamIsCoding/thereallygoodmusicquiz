@@ -152,3 +152,42 @@ A page heading, visible labels for name/genre/timer, unique screen reader names 
 
 - **What it produced & what I changed:**
 Moved `role="radiogroup"` from the `<ul>` to a wrapping `<div>`, so the answers stay a real list. Re-running Lighthouse gave 100, and I added the score to `docs/ACCESSIBILITY.md`.
+
+### #9 - Final score count-up
+- **Date:** 2026-12-13 
+- **Member:** Qudsia Fawad
+- **Tool / model:** Claude (free version)
+- **Files:** `src/FinalScore.jsx`
+- **Prompt (verbatim):**
+
+  ```
+  How can I create a React component that animates the final quiz score by counting up from zero to the user's actual score?
+  ```
+
+- **What it produced & what I changed:** The final score component uses `requestAnimationFrame` to count up from zero to the actual quiz score. 
+
+### #10 - Integrate the final score component
+- **Date:** 2026-12-14 
+- **Member:** Qudsia Fawad
+- **Tool / model:** Claude (free version)
+- **Files:** `src/QuizPage.jsx`
+- **Prompt (verbatim):**
+
+  ```
+  How can I import and integrate my `FinalScore` component into `QuizPage.jsx` so that it displays when the quiz is complete?
+  ```
+
+- **What it produced & what I changed:** The `FinalScore` component is imported and displayed in the quiz completion block. 
+
+### #11 - Reduced-motion accessibility
+- **Date:** 2026-12-15 
+- **Member:** Qudsia Fawad
+- **Tool / model:** Claude (free version)
+- **Files:** `src/styles/quiz_page.css`
+- **Prompt (verbatim):**
+
+  ```
+  How can I use `prefers-reduced-motion` to disable animations for users who have reduced motion enabled?
+  ```
+
+- **What it produced & what I changed:** The CSS includes a `prefers-reduced-motion` rule to accommodate users who prefer reduced motion. 

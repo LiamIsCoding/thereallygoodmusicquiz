@@ -4,6 +4,8 @@ import { useParams, Navigate, Link } from 'react-router-dom'
 import './styles/quiz_page.css'
 import { useQuizzes } from './hooks/useQuizzes.js'
 import NotFound from './NotFound'
+// AI-assisted - see AI-USAGE.md #10
+import FinalScore from './FinalScore.jsx'
 
 
 //shuffles the questions so the quiz is not the same each time
@@ -410,14 +412,9 @@ function QuizPage() {
 
         {/* Final result */}
         {finished && (
-          <div className="quiz-results" role="status">
+          <div className="quiz-results">
             <h2>Quiz complete!</h2>
-            <p>
-              Final score:{' '}
-              <span className="final-score">
-                {score}
-              </span>
-            </p>
+            <FinalScore score={score} />
             <Link to="/results" className="quiz-results-link">See my results</Link>
           </div>
         )}
