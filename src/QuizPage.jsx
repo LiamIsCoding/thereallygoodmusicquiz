@@ -4,6 +4,8 @@ import { useParams, Navigate, Link } from 'react-router-dom'
 import './styles/quiz_page.css'
 import { useQuizzes } from './hooks/useQuizzes.js'
 import NotFound from './NotFound'
+// AI-assisted - see AI-USAGE.md #10
+import FinalScore from './FinalScore.jsx'
 
 
 //shuffles the questions so the quiz is not the same each time
@@ -57,11 +59,16 @@ function QuizPage() {
   const [questions, setQuestions] = useState([])
   const question = questions[questionIndex]
   const [questionPoints, setQuestionPoints] = useState(100)
+  const [selectedOption, setSelectedOption] = useState(null)
 
   // Quiz completion
   const finished = quiz && start && !question
 
   const [score, setScore] = useState(0)
+  const [displayedScore, setDisplayedScore] = useState(0)
+  const [scoreAnimationComplete, setScoreAnimationComplete] = useState(false)
+  const [scoreToAdd, setScoreToAdd] = useState('')
+  const [scorePopScale, setScorePopScale] = useState(1)
 
   //url info
   const [previewUrl, setPreviewUrl] = useState(null)
@@ -83,6 +90,36 @@ function QuizPage() {
   }
 
 
+  function animateScore(startScore, points) {
+    const holdDuration = 1000
+    const duration = 1600
+    const startTime = performance.now()
+
+    setDisplayedScore(startScore)
+    setScoreToAdd(`+${points}`)
+
+    function animateFrame(now) {
+      const elapsed = now - startTime - holdDuration
+      const progress = Math.min(Math.max(elapsed / duration, 0), 1)
+      const transferred = Math.floor(progress * points)
+      const remaining = points - transferred
+
+      setDisplayedScore(startScore + transferred)
+      setScoreToAdd(remaining > 0 ? `+${remaining}` : '')
+
+      if (progress < 1) {
+        requestAnimationFrame(animateFrame)
+      } else {
+        setScoreAnimationComplete(true)
+        setScoreToAdd(``)
+      }
+    }
+
+    requestAnimationFrame(animateFrame)
+
+  }
+
+
   // Save the quiz result after completion
   useEffect(() => {
 
@@ -101,9 +138,16 @@ function QuizPage() {
     )
   }, [finished])
 
+  // AI-assisted - see AI-USAGE.md #12
   // Audio playback
-  const clipSeconds =
-    5 + ((100 - questionPoints) / 20) * 5
+  // the first clip is as long as the quiz's timer setting (5 seconds if it is missing),
+  // and each hint adds 5 more seconds
+  // capped at 30 because the song previews are only 30 seconds long
+  const baseSeconds = Number(quiz?.timer) || 5
+  const clipSeconds = Math.min(
+    baseSeconds + ((100 - questionPoints) / 20) * 5,
+    30
+  )
 
   const audioRef = useRef(null)
   const [elapsed, setElapsed] = useState(0)
@@ -171,13 +215,15 @@ function QuizPage() {
             id="startQuizBtn"
             disabled={!questionsReady}
             onClick={() => {
-              //this is where it actually shuffles
+              //this is where it actually shuffles 
               setQuestions(shuffleQuestions(quiz.questions))
               setStart(true)
               setQuestionIndex(0)
               setScore(0)
+              setDisplayedScore(0)
               setAnswers([])
               setQPoints([])
+              setSelectedOption(null)
               setQuestionPoints(100)
               setElapsed(0)
             }}
@@ -199,8 +245,11 @@ function QuizPage() {
 
         {/* Current score */}
         {start && question && (
-          <span id="score" aria-live="polite">
-            Score: {score}
+          <span id="score" aria-live="polite"
+            className={selectedOption !== null && scorePopScale > 1 ? 'score-pop' : ''}
+            style={{ '--score-pop-scale': scorePopScale }}
+          >
+            Score: {displayedScore} {scoreToAdd}
           </span>
         )}
 
@@ -265,12 +314,18 @@ function QuizPage() {
 
         {/* Answer buttons */}
         {start && question && (
-          <div className="options-grid">
+          <div key={questionIndex} className="options-grid question-content">
             {question.options.map((option, i) => (
               <button
                 key={i}
-                className="option-btn"
+                className={[
+                  'option-btn',
+                  selectedOption !== null && i === question.correct && 'is-correct',
+                  selectedOption !== null && i === selectedOption && i !== question.correct && 'is-incorrect'
+                ].filter(Boolean).join(' ')}
                 onClick={() => {
+                  if (selectedOption !== null) return // Ignore clicks if an option has already been selected
+                  setSelectedOption(i)
                   if (i === question.correct) {
                     setScore(
                       currentScore =>
@@ -292,16 +347,21 @@ function QuizPage() {
                     ]
                   )
 
-                  setQuestionIndex(
-                    currentIndex => currentIndex + 1
+
+                  const earnedPoints = i === question.correct ? questionPoints : 0
+
+                  setScorePopScale(
+                    earnedPoints > 0 ? Math.min(1 + earnedPoints / 400, 1.5) : 1
                   )
 
-                  setQuestionPoints(100)
-                  setElapsed(0)
+                  setScoreAnimationComplete(false)
 
-                  if (audioRef.current) {
-                    audioRef.current.pause()
+                  if (earnedPoints > 0) {
+                    animateScore(displayedScore, earnedPoints)
+                  } else {
+                    setScoreAnimationComplete(true)
                   }
+
                 }}
               >
                 {option}
@@ -310,14 +370,36 @@ function QuizPage() {
           </div>
         )}
 
+
         {start && question && <br />}
+        {/* Next button */}
+        {start && question && selectedOption !== null && (
+          <button
+            id="next"
+            disabled={!scoreAnimationComplete}
+            aria-label="Next question"
+            className="next-btn"
+            onClick={() => {
+              if (audioRef.current) {
+                audioRef.current.pause()
+              }
+              setElapsed(0)
+              setQuestionPoints(100)
+              setQuestionIndex(index => index + 1)
+              setSelectedOption(null)
+
+            }}
+          >
+            Next
+          </button>
+        )}
 
         {/* Hint button */}
-        {start && question && (
+        {start && question && selectedOption === null && (
           <button
             id="hint"
             aria-label="Hint: hear 5 more seconds for 20 fewer points"
-            disabled={questionPoints <= 0}
+            disabled={questionPoints <= 0 || clipSeconds >= 30}
             onClick={() => {
               if (audioRef.current) {
                 audioRef.current.pause()
@@ -337,14 +419,9 @@ function QuizPage() {
 
         {/* Final result */}
         {finished && (
-          <div className="quiz-results" role="status">
+          <div className="quiz-results">
             <h2>Quiz complete!</h2>
-            <p>
-              Final score:{' '}
-              <span className="final-score">
-                {score}
-              </span>
-            </p>
+            <FinalScore score={score} />
             <Link to="/results" className="quiz-results-link">See my results</Link>
           </div>
         )}
