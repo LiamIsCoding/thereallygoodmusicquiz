@@ -399,7 +399,7 @@ function QuizPage() {
           <button
             id="hint"
             aria-label="Hint: hear 5 more seconds for 20 fewer points"
-            disabled={questionPoints <= 0}
+            disabled={questionPoints <= 0 || clipSeconds >= 30}
             onClick={() => {
               if (audioRef.current) {
                 audioRef.current.pause()
