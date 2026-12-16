@@ -71,7 +71,8 @@ function MakePage() {
                 let response = await fetch("/.netlify/functions/quizzes", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ name, genre, timer, questions }),
+                    // the timer is the clip length, and the previews are only 30 seconds long, so 30 is the ceiling
+                    body: JSON.stringify({ name, genre, timer: Math.min(Number(timer) || 5, 30), questions }),
                 })
 
                 // Reset page if successfully saved
@@ -142,8 +143,8 @@ function MakePage() {
 
                 {/* Timer */}
                 <div className="make-field">
-                    <label htmlFor="make-timer">Timer (seconds)</label>
-                    <input id="make-timer" type="number" min="1" value={timer} onChange={(e) => setTimer(e.target.value)} placeholder="Time to answer..." required />
+                    <label htmlFor="make-timer">Timer (seconds, max 30)</label>
+                    <input id="make-timer" type="number" min="1" max="30" value={timer} onChange={(e) => setTimer(e.target.value === "" ? "" : Math.min(Number(e.target.value), 30))} placeholder="Time to answer..." required />
                 </div>
 
                 {/* Questions */}
