@@ -34,6 +34,7 @@
   border-radius: 20px;
 }
 
+
 #points {
   color: #5eead4;
 }
@@ -50,6 +51,40 @@
   border-color: var(--accent-strong);
 }
 
+
+.next-btn {
+  padding: 12px 40px;
+  background-color: var(--accent-strong);
+  border-color: var(--accent-strong);
+  animation: next-fade-in 250ms ease-out both;
+}
+
+@keyframes next-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.question-content {
+  animation: question-fade-in 250ms ease-out both;
+}
+
+@keyframes question-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* the 4 answer buttons, two per row */
 .options-grid {
   display: flex;
@@ -62,6 +97,34 @@
 .option-btn {
   width: 45%;
   height: 60px;
+}
+
+
+.option-btn.is-correct {
+  background-color: #4caf50;
+  color: white;
+  animation: correct-wiggle 450ms ease-in-out;
+}
+
+@keyframes correct-wiggle {
+  0%, 100% { transform: rotate(0) scale(1); }
+  25% { transform: rotate(-3deg) scale(1.07); }
+  50% { transform: rotate(0) scale(1.14); }
+  75% { transform: rotate(3deg) scale(1.07); }
+}
+
+.option-btn.is-incorrect {
+  background-color: #f44336;
+  color: white;
+  animation: incorrect-shake 400ms ease-in-out;
+}
+
+@keyframes incorrect-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
 }
 
 #hint {
@@ -77,11 +140,37 @@
   margin-top: 10px;
 }
 
+.score-pop {
+  animation: score-pop 1600ms ease-in-out 1000ms both;
+}
+
+@keyframes score-pop {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  40% {
+    transform: scale(var(--score-pop-scale));
+  }
+}
+
 .final-score {
   display: block;
   font-size: 50px;
   font-weight: bold;
   color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .score-pop,
+  .option-btn.is-correct,
+  .option-btn.is-incorrect,
+  .next-btn {
+    animation: none;
+  }
 }
 
 /* phones: stack the answers in one column */
