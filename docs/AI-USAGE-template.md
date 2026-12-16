@@ -203,4 +203,4 @@ Moved `role="radiogroup"` from the `<ul>` to a wrapping `<div>`, so the answers 
    How can I fix the audio playback timer so that it uses the selected playback duration instead of always stopping after 5 seconds?
   ```
 
-- **What it produced & what I changed:** The CSS includes a `prefers-reduced-motion` rule to accommodate users who prefer reduced motion. 
+- **What it produced & what I changed:** I updated the timer logic to use the selected playback duration instead of a fixed 5-second value.
