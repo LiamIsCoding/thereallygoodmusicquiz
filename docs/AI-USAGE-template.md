@@ -191,3 +191,16 @@ Moved `role="radiogroup"` from the `<ul>` to a wrapping `<div>`, so the answers 
   ```
 
 - **What it produced & what I changed:** The CSS includes a `prefers-reduced-motion` rule to accommodate users who prefer reduced motion. 
+
+### #12 - Fix audio playback duration
+- **Date:** 2026-12-15 
+- **Member:** Qudsia Fawad
+- **Tool / model:** Claude (free version)
+- **Files:** `src/QuizPage.jsx`
+- **Prompt (verbatim):**
+
+  ```
+   How can I fix the audio playback timer so that it uses the selected playback duration instead of always stopping after 5 seconds?
+  ```
+
+- **What it produced & what I changed:** The CSS includes a `prefers-reduced-motion` rule to accommodate users who prefer reduced motion. 

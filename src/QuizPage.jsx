@@ -138,9 +138,16 @@ function QuizPage() {
     )
   }, [finished])
 
+  // AI-assisted - see AI-USAGE.md #12
   // Audio playback
-  const clipSeconds =
-    5 + ((100 - questionPoints) / 20) * 5
+  // the first clip is as long as the quiz's timer setting (5 seconds if it is missing),
+  // and each hint adds 5 more seconds
+  // capped at 30 because the song previews are only 30 seconds long
+  const baseSeconds = Number(quiz?.timer) || 5
+  const clipSeconds = Math.min(
+    baseSeconds + ((100 - questionPoints) / 20) * 5,
+    30
+  )
 
   const audioRef = useRef(null)
   const [elapsed, setElapsed] = useState(0)

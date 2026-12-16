@@ -2,6 +2,8 @@ import { useState, useTransition } from "react";
 import { useNavigate } from "react-router-dom";
 import './styles/make_page.css'
 
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 function MakePage() {
     const navigate = useNavigate();
 
@@ -14,6 +16,7 @@ function MakePage() {
     // Message shown after submitting, e.g. { type: "success", text: "Quiz saved!" }
     // (so people, including screen reader users, know whether it worked)
     const [message, setMessage] = useState(null);
+    const [uploadStatus, setUploadStatus] = useState(null);
 
     // Quiz information
     const [name, setName] = useState("");
@@ -60,24 +63,49 @@ function MakePage() {
             return;
         }
         setMessage(null);
+        setUploadStatus("Uploading your quiz...")
 
         startTransition(async () => {
             try {
                 // Attempt to save new quiz to cloud
-                const response = await fetch("/.netlify/functions/quizzes", {
+                let response = await fetch("/.netlify/functions/quizzes", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ name, genre, timer, questions }),
+                    // the timer is the clip length, and the previews are only 30 seconds long, so 30 is the ceiling
+                    body: JSON.stringify({ name, genre, timer: Math.min(Number(timer) || 5, 30), questions }),
                 })
 
                 // Reset page if successfully saved
                 if(response.ok){
-                    // Get new quiz information to redirect
-                    const updatedQuizzes = await response.json();
+                    // Get new quiz information
+                    let updatedQuizzes = await response.json();
 
                     // Get the new quiz's id
                     const ids = Object.keys(updatedQuizzes);
                     const id = ids[ids.length - 1];
+
+                    setUploadStatus("Publishing...")
+                    
+                    while(true){
+                        // Poll the netlify blobs api repeatedly until the quiz is found
+                        response = await fetch("/.netlify/functions/quizzes", {
+                            cache: "no-store"
+                        })
+
+                        // Check if the quiz has been published
+                        if (response.ok){
+                            // Get new quiz information
+                            updatedQuizzes = await response.json();
+
+                            // If quiz is published, continue
+                            if(updatedQuizzes[id]){
+                                break;
+                            }
+                        }
+
+                        // 200 ms between polls
+                        await wait(200);
+                    }
 
                     // Redirect to detail page
                     navigate(`/quiz/${id}/details`);
@@ -115,8 +143,8 @@ function MakePage() {
 
                 {/* Timer */}
                 <div className="make-field">
-                    <label htmlFor="make-timer">Timer (seconds)</label>
-                    <input id="make-timer" type="number" min="1" value={timer} onChange={(e) => setTimer(e.target.value)} placeholder="Time to answer..." required />
+                    <label htmlFor="make-timer">Timer (seconds, max 30)</label>
+                    <input id="make-timer" type="number" min="1" max="30" value={timer} onChange={(e) => setTimer(e.target.value === "" ? "" : Math.min(Number(e.target.value), 30))} placeholder="Time to answer..." required />
                 </div>
 
                 {/* Questions */}
@@ -150,7 +178,7 @@ function MakePage() {
                 {/* Status bar for quiz upload */}
                 {pending && (
                     <div className="make-pending" role="status">
-                        <label htmlFor="quiz-upload-bar">Uploading your quiz...</label>
+                        <label htmlFor="quiz-upload-bar">{uploadStatus}</label>
                         <progress id="quiz-upload-bar"></progress>
                     </div>
                 )}
